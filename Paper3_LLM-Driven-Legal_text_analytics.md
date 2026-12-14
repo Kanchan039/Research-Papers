@@ -1,0 +1,508 @@
+# PAPER-003
+
+## Title:
+LLM Driven Legal Text Analytics: A Case Study For Food Safety Violation Cases
+
+**Authors:** Suyog Joshi, Soumyajit Basu, Lipika Dey, Partha Pratim Das  
+**Affiliation:** Ashoka University, Sonepat, India  
+**Year:** Check the paper's publication record before citing a year or venue; the uploaded manuscript does not clearly establish this metadata.
+
+**Paper:** Uploaded manuscript  
+**Case source:** https://indiankanoon.org/  
+**Legal framework:** Food Safety and Standards Act, 2006 (India)
+
+---
+
+## 1. PROBLEM
+
+Legal judgments contain large amounts of unstructured text, including facts, legal arguments, statutes, cited provisions, court reasoning, and final decisions. Manually examining hundreds or thousands of judgments is time-consuming and makes it difficult to identify recurring patterns across cases.
+
+The paper studies how Large Language Models (LLMs), knowledge graphs, and semantic clustering can be used to analyze Indian food-safety violation cases.
+
+The main objective is to identify patterns in court proceedings and possible structural or procedural weaknesses in food-safety enforcement by analyzing legal judgments at scale.
+
+---
+
+## 2. MOTIVATION
+
+- Food safety violations remain a public-health concern despite the existence of food-safety regulations.
+- The Food Safety and Standards Act, 2006 provides the central legal framework in India, but enforcement may face procedural and institutional challenges.
+- Legal judgments contain evidence about how enforcement actions are challenged and how courts interpret statutory provisions.
+- Manual analysis of a large collection of judgments is difficult because legal documents are long, dense, and use specialized terminology.
+- LLMs can extract structured information from judgments, while knowledge graphs can connect cases to statutes, provisions, parties, courts, and precedents.
+- Clustering case summaries can reveal recurring legal themes that may not be obvious from reading individual cases.
+
+The paper uses court judgments as an evidence source for understanding patterns in food-safety enforcement.
+
+---
+
+## 3. EXISTING WORK
+
+The related-work discussion covers several areas.
+
+### Legal NLP
+
+Traditional legal NLP tasks include:
+- Summarization of judgments.
+- Named Entity Recognition (NER).
+- Structured information extraction.
+- Legal text classification.
+- Legal question answering.
+
+Legal documents are challenging because of their length, specialized vocabulary, abbreviations, and complex syntax.
+
+### LLMs for legal text
+
+Prior work has explored using LLMs for legal NER, extraction of case facts, legal document summarization, and analysis of judgments and contracts.
+
+### Legal knowledge graphs
+
+Legal knowledge graphs represent entities such as cases, statutes, provisions, parties, courts, and precedents as nodes, with relationships such as cites, part-of, judged-by, and involves represented as edges.
+
+### Clustering and case analytics
+
+Semantic representations of legal cases can be clustered to identify groups of cases with similar facts, issues, decisions, or reasoning.
+
+The paper combines LLM-driven extraction, a statute-and-provision-level knowledge graph, and semantic clustering for a focused food-safety case study.
+
+---
+
+## 4. GAP
+
+The paper aims to address the difficulty of obtaining corpus-level insights from unstructured legal judgments.
+
+Its practical gap is the absence of an integrated pipeline that can:
+
+1. Extract structured legal information from a collection of judgments.
+2. Connect individual cases to the statutes and provisions they cite.
+3. Represent regulatory and case information in a queryable knowledge graph.
+4. Group cases according to the semantic similarity of their summaries.
+5. Use the resulting groups and extracted facts to identify recurring procedural and enforcement issues.
+
+The study applies this approach to food-safety cases in India rather than proposing a general legal reasoning system.
+
+---
+
+## 5. MAIN IDEA
+
+The authors develop an end-to-end LLM-driven legal text analytics pipeline.
+
+The pipeline has three major components:
+
+1. **Legal knowledge graph:** Represents the Food Safety and Standards Act, 2006, its statutes/provisions, and individual cases with their associated entities and relationships.
+2. **LLM-driven case processing:** Uses LLMs to summarize judgments and extract structured information such as parties, courts, dates, statutes, provisions, legal issues, reasoning, and decisions.
+3. **Semantic clustering:** Converts case summaries into embeddings and applies K-means clustering to identify groups of semantically similar cases.
+
+The authors apply the pipeline to 782 Indian food-safety-related cases from 2022–2024 and analyze the resulting patterns.
+
+---
+
+## 6. METHOD
+
+### 6.1 Knowledge graph design
+
+The paper designs two connected knowledge-graph components.
+
+**Regulatory knowledge graph**
+- Country.
+- Law or Act.
+- Statute/section.
+- Provision or subsection.
+- Descriptions and hierarchical relationships.
+
+The graph uses relationships such as `part-of` to connect provisions and statutes.
+
+**Case knowledge graph**
+- Case.
+- Petitioner/appellant.
+- Respondent.
+- Judge.
+- Court.
+- Date.
+- Statutes and provisions cited.
+- Precedents.
+- Case summary and decision.
+
+Cases are connected to the relevant law and provision nodes that they cite. This makes it possible to query the corpus by legal provision, case, party, or other extracted entities.
+
+### 6.2 Case-document collection
+
+- Judgments were collected from IndianKanoon using a custom crawler built with Selenium and BeautifulSoup.
+- The search covered judgments dated 1 January 2022 to 31 December 2024.
+- A week-long search window was used because IndianKanoon limits search results to 400 cases.
+- The initial crawl collected 7,233 cases.
+- Duplicates, incorrectly formatted files, and files exceeding the GPT-4o-mini context limit were removed.
+- After filtering, 7,040 files remained for initial processing.
+- Many retrieved cases concerned tobacco products; these were removed from the food-safety analysis.
+- The final dataset contained 782 unique cases.
+
+### 6.3 LLM-driven case processing
+
+The pipeline uses two parallel processing threads.
+
+**Thread 1: Case summarization**
+- Produces a structured summary of the court proceedings.
+- Extracts the case overview, key facts, legal issues and arguments, court reasoning, and final decision.
+
+**Thread 2: Entity extraction**
+- Extracts petitioners and respondents.
+- Extracts judges, courts, dates, organizations, and geographical locations.
+- Extracts statutes, provisions, and precedents.
+- Extracts the type of case and the decision outcome.
+
+The paper reports using GPT-3.5 for case summarization and information extraction in the dataset analysis.
+
+### 6.4 Semantic clustering
+
+- Convert the structured case summaries into contextual embeddings.
+- Apply K-means clustering to group semantically similar cases.
+- Choose the number of clusters using the Silhouette score and Davies–Bouldin (DB) index together.
+- Generate a descriptive label for each cluster using an LLM.
+
+The authors test three embedding/labeling combinations:
+
+1. OpenAI `text-embedding-3-large` + GPT-4o.
+2. Google `gemini-embedding-001` + Gemini-2.5-Flash.
+3. Alibaba `qwen3-embedding-8b` + Qwen3-235B-A22B-Instruct-2507.
+
+### 6.5 Cluster-label robustness
+
+- Generate embeddings of cluster labels using `all-MiniLM-L6-v2`.
+- Compute pairwise cosine similarity between labels from different model pipelines.
+- Use a similarity threshold of 0.55 to identify semantically aligned labels.
+- Manually inspect divergent labels and case assignments.
+
+---
+
+## 7. MATHEMATICS
+
+### 7.1 Text embeddings
+
+Each case summary is converted into a vector representation:
+
+\[
+x_i \in \mathbb{R}^d
+\]
+
+where \(x_i\) represents the semantic embedding of the \(i\)-th case summary and \(d\) is the embedding dimension.
+
+### 7.2 K-means clustering
+
+K-means partitions the case vectors into \(k\) clusters by minimizing the within-cluster sum of squared distances:
+
+\[
+\min_{C_1,\ldots,C_k}\sum_{j=1}^{k}\sum_{x_i\in C_j}\|x_i-\mu_j\|^2
+\]
+
+where \(\mu_j\) is the centroid of cluster \(C_j\).
+
+### 7.3 Silhouette score
+
+For a data point \(i\):
+
+\[
+s(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}
+\]
+
+where:
+- \(a(i)\): average distance from point \(i\) to other points in its cluster.
+- \(b(i)\): lowest average distance from point \(i\) to points in another cluster.
+
+A higher silhouette score generally indicates better separation and cohesion.
+
+### 7.4 Davies–Bouldin index
+
+The Davies–Bouldin index measures within-cluster scatter relative to separation between clusters. Lower values generally indicate better clustering.
+
+The paper selects the cluster count by jointly considering the Silhouette score and DB index. The expression printed in the manuscript is:
+
+\[
+k^*=\arg\max_{k\in[2,20]}\frac{S(k)}{DB(k)}
+\]
+
+where \(S(k)\) is the Silhouette score and \(DB(k)\) is the Davies–Bouldin index.
+
+### 7.5 Cosine similarity
+
+The semantic similarity between two cluster-label embeddings \(u\) and \(v\) is computed as:
+
+\[
+\operatorname{cos}(u,v)=\frac{u\cdot v}{\|u\|\|v\|}
+\]
+
+A threshold of 0.55 is used to identify label pairs treated as semantically aligned.
+
+### 7.6 Summary evaluation
+
+The paper compares generated summaries with original case documents using:
+- BERTScore, for contextual semantic similarity.
+- ROUGE-L, for longest-common-subsequence-based text overlap.
+
+These scores assess similarity to the source document; they do not by themselves prove that every extracted legal fact is correct.
+
+---
+
+## 8. DATA
+
+### Case corpus
+
+- Initial cases collected: **7,233**.
+- Files remaining after initial cleaning: **7,040**.
+- Final unique cases used for analysis: **782**.
+- Period: **1 January 2022 – 31 December 2024**.
+- Source: IndianKanoon.
+- Collection tools: Selenium and BeautifulSoup.
+
+### Information extracted
+
+- Petitioners and respondents.
+- Court and judges.
+- Case date.
+- Organizations and locations.
+- Statutes and provisions.
+- Precedents.
+- Case facts and legal arguments.
+- Court reasoning.
+- Final decision and case type.
+
+### Regulatory information
+
+The regulatory knowledge graph is based on the Food Safety and Standards Act, 2006, including its statutes/sections and provisions.
+
+---
+
+## 9. EXPERIMENTS
+
+### 9.1 Summary quality
+
+The authors compare LLM-generated summaries with the original legal documents using BERTScore and ROUGE-L.
+
+Reported averages:
+- BERTScore: **0.624**.
+- ROUGE-L: **0.275**.
+
+The paper interprets these as indicating a degree of semantic and structural similarity between summaries and their source judgments. The authors note that part of this experiment could not be replicated due to resource constraints.
+
+### 9.2 Case clustering
+
+Three embedding and labeling pipelines are evaluated:
+
+| Embedding model | Cluster-label model |
+|---|---|
+| OpenAI text-embedding-3-large | GPT-4o |
+| Google gemini-embedding-001 | Gemini-2.5-Flash |
+| Alibaba qwen3-embedding-8b | Qwen3-235B-A22B-Instruct-2507 |
+
+The experiments are repeated, and the authors compare the number of clusters and the semantic consistency of the resulting labels.
+
+### 9.3 Cluster-label agreement
+
+- Cluster-label embeddings are generated using all-MiniLM-L6-v2.
+- Pairwise cosine similarities are calculated.
+- A threshold of 0.55 is used for semantic alignment.
+- The authors manually inspect low-similarity labels and case assignments.
+
+### 9.4 Corpus-level analysis
+
+The final clusters are used to analyze:
+- Who files cases against whom.
+- Which side receives favorable judgments.
+- Common legal issues and case types.
+- Frequently cited statutory provisions.
+- Procedural weaknesses identified in court reasoning.
+
+---
+
+## 10. RESULTS
+
+### 10.1 Case-level findings
+
+The paper reports that:
+- **96%** of the analyzed cases were filed by individuals or organizations against state authorities.
+- **60%** of these cases resulted in decisions in favor of the appellants or petitioners.
+
+These figures describe the analyzed case corpus; they should not be interpreted as estimates of all food-safety violations or all enforcement actions in India.
+
+### 10.2 Number of clusters
+
+The three pipelines produced similar numbers of clusters on average:
+
+- GPT-4o pipeline: **17 clusters**.
+- Gemini pipeline: **18 clusters**.
+- Qwen pipeline: **16 clusters**.
+
+### 10.3 Cluster-label agreement
+
+The average semantic consensus across model pairs was reported as **90.3%**.
+
+Pairwise agreement reported in the paper:
+- Gemini and Qwen: **94.4%**.
+- GPT-4o and Gemini: **88.2%**.
+- GPT-4o and Qwen: **88.2%**.
+
+GPT-generated labels were selected for final insight extraction because the authors considered them more understandable and appropriately granular.
+
+### 10.4 Recurring themes and procedural issues
+
+The analysis highlights recurring themes including:
+- Quashing of food-safety cases and criminal proceedings.
+- Appeals and remedies under the Food Safety and Standards Act.
+- Food-safety compliance and violation cases.
+- Bail applications in food-safety cases.
+- Import and customs disputes.
+- Licensing and regulatory challenges.
+- Procedural violations in food-safety prosecutions.
+
+The paper discusses examples where courts questioned whether the proper authority initiated prosecution, whether inspection and testing procedures were followed, whether evidence was sufficient, and whether the affected party received the required opportunity to appeal.
+
+The authors identify possible weaknesses involving jurisdictional boundaries, evidence collection, and ambiguity in penalty-related procedures.
+
+---
+
+## 11. BASELINES
+
+The paper does not present a conventional supervised classification benchmark with train/test baselines.
+
+Instead, it compares three alternative embedding-plus-labeling pipelines:
+
+1. OpenAI embeddings with GPT-4o labels.
+2. Gemini embeddings with Gemini-2.5-Flash labels.
+3. Qwen embeddings with Qwen3 labels.
+
+The comparison studies whether the resulting cluster structures and themes remain similar across different embedding and LLM choices.
+
+The paper also uses BERTScore and ROUGE-L to assess summary similarity, and SBERT cosine similarity to assess cluster-label alignment.
+
+---
+
+## 12. CONTRIBUTION
+
+The paper makes the following contributions:
+
+1. **LLM-driven legal analytics pipeline:** Presents an end-to-end approach for processing legal judgments and extracting structured case information.
+2. **Legal knowledge graph:** Designs a graph connecting statutes, provisions, cases, parties, courts, judges, and precedents.
+3. **Case summarization and entity extraction:** Uses LLMs to convert unstructured legal judgments into structured representations.
+4. **Semantic clustering:** Applies embeddings and K-means to discover recurring themes across food-safety cases.
+5. **Cross-model robustness analysis:** Compares cluster labels produced using three different embedding and LLM combinations.
+6. **Evidence-based case study:** Analyzes 782 Indian food-safety-related judgments from 2022–2024 and reports recurring procedural and enforcement issues.
+
+The main contribution is an applied pipeline combining LLM extraction, legal knowledge graphs, and semantic clustering for corpus-level legal analysis.
+
+---
+
+## 13. LIMITATIONS
+
+The following are limitations or methodological considerations evident from the study:
+
+1. **Corpus coverage:** The analysis is based on cases retrieved from IndianKanoon using a particular search strategy and time window. It may not represent every food-safety case in India.
+2. **Filtering decisions:** A large number of retrieved files were removed, including cases related mainly to tobacco products. Filtering choices affect the final corpus.
+3. **LLM extraction errors:** Summaries and extracted entities may contain omissions, incorrect normalizations, or hallucinations. Similarity scores alone do not establish factual faithfulness.
+4. **Limited manual validation:** The paper reports automated similarity measures and manual inspection, but does not provide a comprehensive expert-annotated gold standard for every extracted field.
+5. **Clustering dependence:** Results may depend on the embedding model, the choice of K-means, the selected cluster count, and the cluster-labeling LLM.
+6. **Interpretation of case outcomes:** A favorable judgment for an appellant does not necessarily establish that enforcement is generally ineffective or that the underlying food-safety violation did not occur.
+7. **Causal claims:** The case analysis identifies patterns and possible procedural gaps; it does not by itself establish causal relationships between those gaps and the prevalence of food-safety violations.
+8. **Reproducibility and resources:** The paper notes that part of the summary evaluation could not be replicated due to resource constraints.
+
+---
+
+## 14. MY QUESTIONS
+
+1. How accurately does the LLM extract statutes, provisions, parties, and decisions from the original judgments?
+2. Is there a manually annotated gold-standard dataset against which extraction accuracy can be measured?
+3. How are ambiguous or inconsistent references to the same statute or provision normalized?
+4. How does the knowledge graph represent a case that cites multiple statutes and provisions?
+5. Does the K-means clustering capture legal similarity, factual similarity, or similarity in judicial reasoning?
+6. How sensitive are the clusters to the choice of embedding model and the number of clusters?
+7. Why is the ratio of Silhouette score to Davies–Bouldin index used to select the number of clusters?
+8. How are the LLM-generated cluster labels validated by legal experts?
+9. Can the pipeline distinguish a procedural defect from a substantive finding that no violation occurred?
+10. Do the 782 cases represent all relevant food-safety judgments during the period, or only those retrieved by the selected search strategy?
+11. Can the knowledge graph support queries about which provisions are most frequently associated with cases being quashed?
+12. How can we measure the reliability of LLM-generated legal summaries and extracted facts?
+
+---
+
+## 15. MY IDEAS
+
+### Idea 1: Legal extraction reliability
+
+Create a manually verified subset of judgments and evaluate each extracted field separately:
+- Statute and provision extraction.
+- Party and court identification.
+- Case outcome classification.
+- Legal issue extraction.
+- Reasoning and evidence extraction.
+
+Report precision, recall, and F1 for entity extraction, and field-level accuracy for structured outputs.
+
+### Idea 2: Evidence-linked knowledge graph
+
+For every graph fact, store the exact sentence or paragraph from the judgment that supports it. This would make graph entries traceable to their original legal evidence.
+
+### Idea 3: Provision-level legal analytics
+
+Study relationships between cited provisions, procedural objections, and case outcomes. For example, investigate which provisions are frequently involved in cases where prosecution is quashed.
+
+This should be treated as association analysis unless a causal design is introduced.
+
+### Idea 4: Legal reasoning graph
+
+Represent a judgment as a graph containing:
+- Facts.
+- Claims made by each party.
+- Evidence.
+- Applicable legal provisions.
+- Court reasoning.
+- Intermediate conclusions.
+- Final decision.
+
+This could support structured analysis of how a court reaches its decision.
+
+### Idea 5: Cross-jurisdiction comparison
+
+The paper mentions alignment of India's food-safety law with equivalent laws in Finland and the United Kingdom using semantic similarity and LLM-based matching.
+
+A possible extension is to compare provisions by legal function rather than relying only on wording similarity. Such alignment would require legal expert validation.
+
+### Idea 6: Uncertainty-aware legal NLP
+
+Allow the extraction system to mark fields as uncertain or not found instead of forcing a potentially incorrect answer. Preserve the source passage and confidence evidence for human review.
+
+### Idea 7: Formal and rule-based validation
+
+Use explicit legal rules and schema constraints to validate extracted relations. For example, check whether a cited provision belongs to the extracted Act and whether the case outcome is consistent with the structured judgment summary.
+
+---
+
+## 16. IMPORTANT REFERENCES
+
+The paper's related-work section includes work on:
+
+- Ariai et al. (2024): Legal language-processing tasks and applications.
+- Deußer et al. (2024): Evaluation of approaches to legal Named Entity Recognition and text classification.
+- Skylaki et al. (2020): Named Entity Recognition in the legal domain using a pointer-generator network.
+- Dhani et al. (2024): Indian legal knowledge graphs and case-related analytics.
+- Pereira et al. (2025): Use of GPT-4o for factor extraction from Brazilian consumer-law judgments.
+- Shukla, Shankar, and Singh (2014): Food safety regulatory model in India, *Food Control*, 37, 401–413.
+- Nguyen et al. (2025): Work on unified legal reasoning approaches.
+
+The paper also discusses LegalAgentBench and broader work on LLM applications in legal technology.
+
+---
+
+## RESEARCH CONNECTION
+
+**Research theme:** Reliability and evidence-grounded analysis of LLMs in legal NLP.
+
+This paper is relevant because it uses LLMs to convert legal judgments into structured facts and then uses those facts for knowledge-graph construction and corpus-level analysis.
+
+A possible reliability-focused extension is to ensure that every extracted legal fact and graph relationship is supported by a traceable passage in the original judgment.
+
+Potential research questions:
+
+1. Can we formally represent the dependencies between facts, claims, provisions, evidence, and judicial conclusions?
+2. Can we detect when an LLM-generated summary omits a legally important qualification?
+3. Can extracted facts be checked against the source judgment using rule-based or formal constraints?
+4. Can we estimate the reliability of an entire legal analysis from the reliability of its individual extracted claims?
+
+The key distinction is between producing a plausible structured summary and demonstrating that each structured claim is faithful to the judgment.
