@@ -36,49 +36,47 @@ The paper uses court judgments as an evidence source for understanding patterns 
 ---
 
 ## 3. EXISTING WORK
+# a. Paper-wise Review
 
-The related-work discussion covers several areas.
+| Paper | What was studied / proposed | What the authors took from it |
+|---|---|---|
+| Ariai et al. (2024) | Survey of NLP tasks, datasets, models and challenges in the legal domain. | Background on legal NLP tasks such as summarisation, NER and structured information extraction. |
+| Skylaki et al. (2020) | Traditional legal Named Entity Recognition (NER), treating entity recognition as a token-classification task. | Foundation for understanding traditional approaches to extracting legal entities. |
+| Deußer et al. (2024) | Evaluation of legal NER approaches, including rule-based systems and LLMs. GPT-4 showed strong performance compared with smaller models. | Motivation for using LLMs to identify legal entities and resolve contextual ambiguities. |
+| Hagag et al. (2024) – LegalLens | Used GPT-4 to identify and label violation-related entities in unstructured legal text. | Demonstrates the application of LLMs for extracting structured violation-related information. |
+| Pereira et al. (2025) | Used GPT-4o to extract relevant factors from Brazilian consumer-law judgments without additional fine-tuning. | Supports prompt-based legal information extraction without training a domain-specific model. |
+| Davenport (2025) | Explored hierarchical segmentation, chain-of-thought prompting and multi-stage summarisation for lengthy legal documents. | Motivation for using LLMs to summarise long and complex legal judgments. |
+| Litaina et al. (2024) | Used GPT-3.5 and Gemini for contract analysis, including entity and relationship extraction. | Demonstrates LLM-based structured information extraction and evaluates precision and recall. |
+| Dhani et al. (2024) | Developed an Indian legal Knowledge Graph connecting cases, judicial orders, statutes and parties; also explored Graph Neural Networks for legal case similarity and citation recommendations. | Motivation for representing legal entities and their relationships through a Knowledge Graph. |
+| Nguyen et al. (2025) | Explored combining rule-based, abductive and case-based reasoning approaches with LLMs for legal analysis. | Shows the potential of integrating LLMs with structured legal reasoning approaches. |
 
-### Legal NLP
+# b. Research Gap Identified
 
-Traditional legal NLP tasks include:
-- Summarization of judgments.
-- Named Entity Recognition (NER).
-- Structured information extraction.
-- Legal text classification.
-- Legal question answering.
+Previous research has explored several individual components of legal text analytics:
 
-Legal documents are challenging because of their length, specialized vocabulary, abbreviations, and complex syntax.
+1. **Legal NER and Information Extraction:** Traditional NLP models and LLMs have been used to extract legal entities, provisions, parties and other relevant information from legal documents.
 
-### LLMs for legal text
+2. **Legal Document Summarisation:** LLMs have demonstrated the ability to summarise lengthy legal judgments and extract important facts, arguments and decisions.
 
-Prior work has explored using LLMs for legal NER, extraction of case facts, legal document summarization, and analysis of judgments and contracts.
+3. **Legal Knowledge Graphs:** Previous studies have used knowledge graphs to represent relationships between cases, statutes, provisions and legal entities, enabling structured legal information retrieval.
 
-### Legal knowledge graphs
-
-Legal knowledge graphs represent entities such as cases, statutes, provisions, parties, courts, and precedents as nodes, with relationships such as cites, part-of, judged-by, and involves represented as edges.
-
-### Clustering and case analytics
-
-Semantic representations of legal cases can be clustered to identify groups of cases with similar facts, issues, decisions, or reasoning.
-
-The paper combines LLM-driven extraction, a statute-and-provision-level knowledge graph, and semantic clustering for a focused food-safety case study.
-
+4. **LLM-based Legal Reasoning:** Researchers have explored combining LLMs with rule-based, case-based and other reasoning approaches for legal analysis.
 ---
 
-## 4. GAP
+## 4. IDENTIFIED GAPS
 
-The paper aims to address the difficulty of obtaining corpus-level insights from unstructured legal judgments.
+Although these capabilities have been explored in previous studies, this paper focuses on integrating them into an end-to-end legal text analytics pipeline for Indian food safety judgments.
 
-Its practical gap is the absence of an integrated pipeline that can:
+The authors combine:
+- LLM-based entity and information extraction.
+- LLM-based case summarisation.
+- Statute-and-provision-level Knowledge Graph construction.
+- Semantic embedding and clustering of legal judgments.
+- Cross-country legal provision alignment.
 
-1. Extract structured legal information from a collection of judgments.
-2. Connect individual cases to the statutes and provisions they cite.
-3. Represent regulatory and case information in a queryable knowledge graph.
-4. Group cases according to the semantic similarity of their summaries.
-5. Use the resulting groups and extracted facts to identify recurring procedural and enforcement issues.
+The objective is to identify patterns in food safety violations and investigate possible regulatory and procedural gaps.
 
-The study applies this approach to food-safety cases in India rather than proposing a general legal reasoning system.
+**Important observation:** The paper does not establish that these individual techniques are entirely new. Its primary contribution is their integration and application to the Indian food safety domain.
 
 ---
 
