@@ -36,7 +36,7 @@ The paper uses court judgments as an evidence source for understanding patterns 
 ---
 
 ## 3. EXISTING WORK
-# a. Paper-wise Review
+### a. Paper-wise Review
 
 | Paper | What was studied / proposed | What the authors took from it |
 |---|---|---|
@@ -50,7 +50,11 @@ The paper uses court judgments as an evidence source for understanding patterns 
 | Dhani et al. (2024) | Developed an Indian legal Knowledge Graph connecting cases, judicial orders, statutes and parties; also explored Graph Neural Networks for legal case similarity and citation recommendations. | Motivation for representing legal entities and their relationships through a Knowledge Graph. |
 | Nguyen et al. (2025) | Explored combining rule-based, abductive and case-based reasoning approaches with LLMs for legal analysis. | Shows the potential of integrating LLMs with structured legal reasoning approaches. |
 
-# b. Research Gap Identified
+---
+
+
+## 4. IDENTIFIED GAPS
+
 
 Previous research has explored several individual components of legal text analytics:
 
@@ -61,9 +65,6 @@ Previous research has explored several individual components of legal text analy
 3. **Legal Knowledge Graphs:** Previous studies have used knowledge graphs to represent relationships between cases, statutes, provisions and legal entities, enabling structured legal information retrieval.
 
 4. **LLM-based Legal Reasoning:** Researchers have explored combining LLMs with rule-based, case-based and other reasoning approaches for legal analysis.
----
-
-## 4. IDENTIFIED GAPS
 
 Although these capabilities have been explored in previous studies, this paper focuses on integrating them into an end-to-end legal text analytics pipeline for Indian food safety judgments.
 
