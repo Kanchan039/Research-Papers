@@ -5,9 +5,8 @@ LLM Driven Legal Text Analytics: A Case Study For Food Safety Violation Cases
 
 **Authors:** Suyog Joshi, Soumyajit Basu, Lipika Dey, Partha Pratim Das  
 **Affiliation:** Ashoka University, Sonepat, India  
-**Year:** Check the paper's publication record before citing a year or venue; the uploaded manuscript does not clearly establish this metadata.
+**Year:** 2026
 
-**Paper:** Uploaded manuscript  
 **Case source:** https://indiankanoon.org/  
 **Legal framework:** Food Safety and Standards Act, 2006 (India)
 
@@ -27,7 +26,7 @@ The main objective is to identify patterns in court proceedings and possible str
 
 - Food safety violations remain a public-health concern despite the existence of food-safety regulations.
 - The Food Safety and Standards Act, 2006 provides the central legal framework in India, but enforcement may face procedural and institutional challenges.
-- Legal judgments contain evidence about how enforcement actions are challenged and how courts interpret statutory provisions.
+- Legal judgments contain evidence about how enforcement actions are challenged and how courts interpret statutory provisions (Legal bindings).
 - Manual analysis of a large collection of judgments is difficult because legal documents are long, dense, and use specialized terminology.
 - LLMs can extract structured information from judgments, while knowledge graphs can connect cases to statutes, provisions, parties, courts, and precedents.
 - Clustering case summaries can reveal recurring legal themes that may not be obvious from reading individual cases.
