@@ -172,72 +172,185 @@ The authors test three embedding/labeling combinations:
 
 ---
 
-## 7. MATHEMATICS
+## 7. MATHEMATICS, MODELS AND EVALUATION
 
-### 7.1 Text embeddings
+### 7.1 Text Embeddings
 
-Each case summary is converted into a vector representation:
+Each case summary is converted into a numerical vector representation using an embedding model.
 
-\[
+The three embedding models used in the experiments are:
+
+- **Experiment 1:** OpenAI `text-embedding-3-large`
+- **Experiment 2:** Google `gemini-embedding-001`
+- **Experiment 3:** Alibaba `qwen3-embedding-8b`
+
+Each case summary is represented as:
+
+$$
 x_i \in \mathbb{R}^d
-\]
+$$
 
-where \(x_i\) represents the semantic embedding of the \(i\)-th case summary and \(d\) is the embedding dimension.
+where:
+- \(x_i\) represents the semantic embedding of the \(i\)-th case summary.
+- \(d\) represents the embedding dimension.
 
-### 7.2 K-means clustering
+These vectors capture semantic information from the summaries and are used as inputs to K-means clustering.
 
-K-means partitions the case vectors into \(k\) clusters by minimizing the within-cluster sum of squared distances:
+### 7.2 K-means Clustering
 
-\[
-\min_{C_1,\ldots,C_k}\sum_{j=1}^{k}\sum_{x_i\in C_j}\|x_i-\mu_j\|^2
-\]
+K-means partitions the case-summary vectors into \(k\) clusters by minimising the within-cluster sum of squared distances.
 
-where \(\mu_j\) is the centroid of cluster \(C_j\).
+$$
+\min_{C_1,\ldots,C_k}
+\sum_{j=1}^{k}
+\sum_{x_i \in C_j}
+\|x_i-\mu_j\|^2
+$$
 
-### 7.3 Silhouette score
+where:
+- \(C_j\) represents the \(j\)-th cluster.
+- \(\mu_j\) represents the centroid (mean vector) of cluster \(C_j\).
+- \(x_i\) represents an individual case-summary embedding.
+
+The objective is to group semantically similar case summaries together while minimising the distance between data points and their respective cluster centroids.
+
+### 7.3 Silhouette Score
+
+The Silhouette Score measures how well a data point fits within its assigned cluster compared with other clusters.
 
 For a data point \(i\):
 
-\[
+$$
 s(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}
-\]
+$$
 
 where:
-- \(a(i)\): average distance from point \(i\) to other points in its cluster.
-- \(b(i)\): lowest average distance from point \(i\) to points in another cluster.
+- \(a(i)\): Average distance from point \(i\) to other points in its own cluster.
+- \(b(i)\): Lowest average distance from point \(i\) to points in another cluster.
 
-A higher silhouette score generally indicates better separation and cohesion.
+The score ranges from -1 to +1:
+- Close to +1: Point is well matched to its own cluster.
+- Close to 0: Point lies near a cluster boundary.
+- Close to -1: Point may be assigned to the wrong cluster.
 
-### 7.4 Davies–Bouldin index
+A higher average Silhouette Score generally indicates better-defined clusters.
 
-The Davies–Bouldin index measures within-cluster scatter relative to separation between clusters. Lower values generally indicate better clustering.
+### 7.4 Davies–Bouldin Index (DBI)
 
-The paper selects the cluster count by jointly considering the Silhouette score and DB index. The expression printed in the manuscript is:
+The Davies–Bouldin Index measures within-cluster scatter relative to the separation between clusters.
 
-\[
-k^*=\arg\max_{k\in[2,20]}\frac{S(k)}{DB(k)}
-\]
+- Lower DBI indicates more compact and better-separated clusters.
+- Higher DBI indicates greater overlap or poorer separation.
 
-where \(S(k)\) is the Silhouette score and \(DB(k)\) is the Davies–Bouldin index.
+The paper jointly considers the Silhouette Score and DBI to select the optimal number of clusters.
 
-### 7.5 Cosine similarity
+The expression used in the manuscript is:
 
-The semantic similarity between two cluster-label embeddings \(u\) and \(v\) is computed as:
+$$
+k^*=\arg\max_{k\in[2,20]}
+\frac{S(k)}{DB(k)}
+$$
 
-\[
-\operatorname{cos}(u,v)=\frac{u\cdot v}{\|u\|\|v\|}
-\]
+where:
+- \(S(k)\) represents the Silhouette Score for \(k\) clusters.
+- \(DB(k)\) represents the Davies–Bouldin Index for \(k\) clusters.
+- \(k^*\) represents the selected optimal number of clusters.
 
-A threshold of 0.55 is used to identify label pairs treated as semantically aligned.
+### 7.5 Cluster Visualisation: t-SNE
 
-### 7.6 Summary evaluation
+t-SNE (t-distributed Stochastic Neighbour Embedding) is used to reduce high-dimensional case-summary embeddings into two dimensions for visualisation.
 
-The paper compares generated summaries with original case documents using:
-- BERTScore, for contextual semantic similarity.
-- ROUGE-L, for longest-common-subsequence-based text overlap.
+It helps visualise the distribution and separation of clusters.
 
-These scores assess similarity to the source document; they do not by themselves prove that every extracted legal fact is correct.
+**Important:** t-SNE is used for visualisation, not for performing K-means clustering or selecting the optimal number of clusters.
 
+### 7.6 Cluster Labelling Using LLMs
+
+After K-means clustering, LLMs are used to generate descriptive labels for the resulting clusters.
+
+Three LLMs are used:
+
+| Experiment | Cluster Labelling Model |
+|---|---|
+| 1 | GPT-4o |
+| 2 | Gemini-2.5-Flash |
+| 3 | Qwen3-235B-A22B-Instruct-2507 |
+
+The LLMs interpret the case summaries belonging to each cluster and generate a descriptive label representing the common legal theme.
+
+### 7.7 Semantic Similarity Between Cluster Labels
+
+To compare the cluster labels generated by the three LLMs, the authors use Sentence-BERT (SBERT), specifically `all-MiniLM-L6-v2`.
+
+SBERT converts each generated cluster label into a numerical vector.
+
+The cosine similarity between two label embeddings \(u\) and \(v\) is calculated as:
+
+$$
+\operatorname{cos}(u,v)=
+\frac{u\cdot v}{\|u\|\|v\|}
+$$
+
+where:
+- \(u\) and \(v\) represent the SBERT embeddings of two cluster labels.
+- \(u\cdot v\) represents their dot product.
+- \(\|u\|\) and \(\|v\|\) represent their vector magnitudes.
+
+A cosine similarity threshold of **0.55** is used to identify label pairs treated as semantically aligned.
+
+The reported pairwise semantic consensus is:
+
+| Model Pair | Semantic Consensus |
+|---|---:|
+| Gemini–Qwen | 94.4% |
+| GPT–Gemini | 88.2% |
+| GPT–Qwen | 88.2% |
+| **Average** | **90.3%** |
+
+**Interpretation:** The results indicate that the three LLMs generated broadly similar cluster descriptions. However, this does not establish that the clusters are legally correct or that 90.3% of the cases were correctly classified.
+
+### 7.8 Summary Evaluation
+
+The paper evaluates generated case summaries against the original court judgments using two metrics.
+
+**1. BERTScore**
+- Measures contextual semantic similarity between generated summaries and original documents.
+- Uses contextual representations to compare the meaning of text.
+- It does not directly measure factual correctness.
+
+**2. ROUGE-L**
+- Measures textual overlap using the Longest Common Subsequence (LCS).
+- Evaluates how much of the reference text's sequence is reflected in the generated summary.
+- It does not guarantee that important legal facts or decisions are preserved.
+
+Reported average scores:
+
+| Metric | Average Score |
+|---|---:|
+| BERTScore | 0.624 |
+| ROUGE-L | 0.275 |
+
+These metrics assess similarity to the source document; they do not independently establish whether every extracted legal fact, provision or court decision is correct.
+
+### 7.9 Overall Experimental Configuration
+
+| Component | Model / Algorithm / Tool | Purpose |
+|---|---|---|
+| Web scraping | Selenium and BeautifulSoup | Collect judgments from IndianKanoon.org |
+| Case summarisation | GPT-3.5 | Generate structured case summaries |
+| Entity and relationship extraction | GPT-3.5 | Extract information for knowledge graph construction |
+| Summary embeddings | `text-embedding-3-large` | Represent case summaries as vectors |
+| Summary embeddings | `gemini-embedding-001` | Represent case summaries as vectors |
+| Summary embeddings | `qwen3-embedding-8b` | Represent case summaries as vectors |
+| Clustering | K-means | Group semantically similar case summaries |
+| Cluster selection | Silhouette Score and Davies–Bouldin Index | Select the number of clusters |
+| Visualisation | t-SNE | Visualise high-dimensional embeddings in two dimensions |
+| Cluster labelling | GPT-4o, Gemini-2.5-Flash, Qwen3-235B-A22B-Instruct-2507 | Generate descriptive cluster labels |
+| Label embeddings | SBERT (`all-MiniLM-L6-v2`) | Convert cluster labels into vectors |
+| Label comparison | Cosine Similarity | Compare semantic similarity between generated labels |
+| Summary evaluation | BERTScore and ROUGE-L | Evaluate generated summaries against original judgments |
+
+**Important distinction:** K-means uses embeddings of the case summaries. SBERT and cosine similarity are used later to compare the LLM-generated cluster labels. The knowledge graph is a separate analytical branch, not the input to this K-means experiment.
 ---
 
 ## 8. DATA
@@ -419,88 +532,3 @@ The following are limitations or methodological considerations evident from the 
 12. How can we measure the reliability of LLM-generated legal summaries and extracted facts?
 
 ---
-
-## 15. MY IDEAS
-
-### Idea 1: Legal extraction reliability
-
-Create a manually verified subset of judgments and evaluate each extracted field separately:
-- Statute and provision extraction.
-- Party and court identification.
-- Case outcome classification.
-- Legal issue extraction.
-- Reasoning and evidence extraction.
-
-Report precision, recall, and F1 for entity extraction, and field-level accuracy for structured outputs.
-
-### Idea 2: Evidence-linked knowledge graph
-
-For every graph fact, store the exact sentence or paragraph from the judgment that supports it. This would make graph entries traceable to their original legal evidence.
-
-### Idea 3: Provision-level legal analytics
-
-Study relationships between cited provisions, procedural objections, and case outcomes. For example, investigate which provisions are frequently involved in cases where prosecution is quashed.
-
-This should be treated as association analysis unless a causal design is introduced.
-
-### Idea 4: Legal reasoning graph
-
-Represent a judgment as a graph containing:
-- Facts.
-- Claims made by each party.
-- Evidence.
-- Applicable legal provisions.
-- Court reasoning.
-- Intermediate conclusions.
-- Final decision.
-
-This could support structured analysis of how a court reaches its decision.
-
-### Idea 5: Cross-jurisdiction comparison
-
-The paper mentions alignment of India's food-safety law with equivalent laws in Finland and the United Kingdom using semantic similarity and LLM-based matching.
-
-A possible extension is to compare provisions by legal function rather than relying only on wording similarity. Such alignment would require legal expert validation.
-
-### Idea 6: Uncertainty-aware legal NLP
-
-Allow the extraction system to mark fields as uncertain or not found instead of forcing a potentially incorrect answer. Preserve the source passage and confidence evidence for human review.
-
-### Idea 7: Formal and rule-based validation
-
-Use explicit legal rules and schema constraints to validate extracted relations. For example, check whether a cited provision belongs to the extracted Act and whether the case outcome is consistent with the structured judgment summary.
-
----
-
-## 16. IMPORTANT REFERENCES
-
-The paper's related-work section includes work on:
-
-- Ariai et al. (2024): Legal language-processing tasks and applications.
-- Deußer et al. (2024): Evaluation of approaches to legal Named Entity Recognition and text classification.
-- Skylaki et al. (2020): Named Entity Recognition in the legal domain using a pointer-generator network.
-- Dhani et al. (2024): Indian legal knowledge graphs and case-related analytics.
-- Pereira et al. (2025): Use of GPT-4o for factor extraction from Brazilian consumer-law judgments.
-- Shukla, Shankar, and Singh (2014): Food safety regulatory model in India, *Food Control*, 37, 401–413.
-- Nguyen et al. (2025): Work on unified legal reasoning approaches.
-
-The paper also discusses LegalAgentBench and broader work on LLM applications in legal technology.
-
----
-
-## RESEARCH CONNECTION
-
-**Research theme:** Reliability and evidence-grounded analysis of LLMs in legal NLP.
-
-This paper is relevant because it uses LLMs to convert legal judgments into structured facts and then uses those facts for knowledge-graph construction and corpus-level analysis.
-
-A possible reliability-focused extension is to ensure that every extracted legal fact and graph relationship is supported by a traceable passage in the original judgment.
-
-Potential research questions:
-
-1. Can we formally represent the dependencies between facts, claims, provisions, evidence, and judicial conclusions?
-2. Can we detect when an LLM-generated summary omits a legally important qualification?
-3. Can extracted facts be checked against the source judgment using rule-based or formal constraints?
-4. Can we estimate the reliability of an entire legal analysis from the reliability of its individual extracted claims?
-
-The key distinction is between producing a plausible structured summary and demonstrating that each structured claim is faithful to the judgment.
