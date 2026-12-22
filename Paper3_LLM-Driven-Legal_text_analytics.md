@@ -191,7 +191,7 @@ x_i \in \mathbb{R}^d
 $$
 
 where:
-- \(x_i\) represents the semantic embedding of the \(i\)-th case summary.
+- $$\(x_i\)$$ represents the semantic embedding of the $\(i\)$-th case summary.
 - \(d\) represents the embedding dimension.
 
 These vectors capture semantic information from the summaries and are used as inputs to K-means clustering.
