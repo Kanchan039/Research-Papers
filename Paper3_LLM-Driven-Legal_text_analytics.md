@@ -517,18 +517,20 @@ The following are limitations or methodological considerations evident from the 
 ---
 
 ## 14. MY QUESTIONS
+Dear Ma'am,
 
-1. How accurately does the LLM extract statutes, provisions, parties, and decisions from the original judgments?
-2. Is there a manually annotated gold-standard dataset against which extraction accuracy can be measured?
-3. How are ambiguous or inconsistent references to the same statute or provision normalized?
-4. How does the knowledge graph represent a case that cites multiple statutes and provisions?
-5. Does the K-means clustering capture legal similarity, factual similarity, or similarity in judicial reasoning?
-6. How sensitive are the clusters to the choice of embedding model and the number of clusters?
-7. Why is the ratio of Silhouette score to Davies–Bouldin index used to select the number of clusters?
-8. How are the LLM-generated cluster labels validated by legal experts?
-9. Can the pipeline distinguish a procedural defect from a substantive finding that no violation occurred?
-10. Do the 782 cases represent all relevant food-safety judgments during the period, or only those retrieved by the selected search strategy?
-11. Can the knowledge graph support queries about which provisions are most frequently associated with cases being quashed?
-12. How can we measure the reliability of LLM-generated legal summaries and extracted facts?
+While reading your paper on LLM-driven legal text analytics, I had a few initial ideas and potential extensions that I wanted to share with you:
+
+1. **Adding a Verification Layer:** Since LLMs are used at multiple stages (summarisation, entity extraction, and cluster labelling), we could introduce a verification layer at these steps to evaluate the reliability of the outputs. This could potentially form a framework for *Evidence-Based Verification in LLM-Driven Pipelines*.
+
+2. **Pipeline and Knowledge Graph Extension:** We could extend the current work by expanding the dataset, refining the knowledge graph, experimenting with alternative clustering techniques, and testing the pipeline across different LLM backends to analyse performance variations. Some of these directions are also mentioned as future work in the paper.
+
+3. **Selection Bias Analysis:** The reduction in the dataset from 7,040 to 782 cases could be investigated further to determine whether the filtering criteria unintentionally introduced selection bias by excluding relevant cases.
+
+4. **Appeal and Review Case Study:** We could apply the pipeline to appealed or reviewed cases, using the subsequent court decisions as outcome labels to analyse whether important nuances were missed in the initial judgments. Specifically, for a given case, we could use information from the original judgment to predict the likely outcome and compare that prediction with the decision in the subsequent appeal or review. This could help us develop a framework for understanding judicial decision-making patterns.
+
+5. **Improving Evaluation Metrics:** The reported BERTScore and ROUGE-L scores for the generated summaries leave room for improvement. We could explore techniques to improve summary quality and investigate the incorporation of a scoring mechanism that explicitly accounts for antonyms or contradictory statements in semantic similarity calculations.
+
+Please let me know your thoughts on these directions whenever you have time.
 
 ---
